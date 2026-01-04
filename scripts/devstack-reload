@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+# devstack_tasks/scripts/devstack-reload
+# Función de shell para hot reload rápido
+
+# Agregar al ~/.zshrc:
+# source /Users/statick/apps/proyectos/task/devstack_tasks/scripts/devstack-reload
+
+devstack_reload() {
+    local project_dir="/Users/statick/apps/proyectos/task/devstack_tasks"
+    local device_id="22101316UG"
+    
+    cd "$project_dir"
+    
+    # Buscar el puerto del VM Service
+    local vm_port=$(lsof -i :59220 2>/dev/null | grep LISTEN | grep -oE ':[0-9]+' | tr -d ':' | head -1)
+    
+    if [ -z "$vm_port" ]; then
+        # Probar puertos comunes de Flutter
+        for port in 59220 51234 51111 51000; do
+            if lsof -i :$port 2>/dev/null | grep -q LISTEN; then
+                vm_port=$port
+                break
+            fi
+        done
+    fi
+    
+    if [ -n "$vm_port" ]; then
+        echo "🔥 Hot reload en puerto $vm_port..."
+        curl -s -X POST "http://127.0.0.1:$vm_port.reloadSources" > /dev/null
+        echo "✅ Listo!"
+    else
+        echo "❌ No se encontró VM Service"
+        echo "   Ejecuta: flutter run -d $device_id"
+    fi
+}
+
+# Alias rápido
+alias dsr='devstack_reload'
+
+# Función para iniciar watcher automático
+devstack_watch() {
+    local project_dir="/Users/statick/apps/proyectos/task/devstack_tasks"
+    local device_id="22101316UG"
+    
+    cd "$project_dir"
+    
+    echo "👀 Watcher iniciado en $project_dir"
+    echo "   Presiona Ctrl+C para salir"
+    echo ""
+    
+    fswatch -r "$project_dir/lib" --exclude=".git" --exclude="build" | while read -r; do
+        devstack_reload
+    done
+}
+
+# Función para iniciar la app con watcher
+devstack_start() {
+    local project_dir="/Users/statick/apps/proyectos/task/devstack_tasks"
+    local device_id="22101316UG"
+    
+    cd "$project_dir"
+    
+    echo "🚀 Iniciando DevStack Tasks con watcher..."
+    echo "   Device: $device_id"
+    echo ""
+    
+    # Iniciar flutter run en background
+    flutter run -d "$device_id" > /tmp/flutter_run.log 2>&1 &
+    FLUTTER_PID=$!
+    
+    echo "   Flutter PID: $FLUTTER_PID"
+    echo "   Logs: tail -f /tmp/flutter_run.log"
+    echo ""
+    
+    # Esperar a que esté listo
+    sleep 10
+    
+    # Iniciar watcher
+    fswatch -r "$project_dir/lib" --exclude=".git" --exclude="build" | while read -r; do
+        devstack_reload
+    done
+    
+    # Cleanup al salir
+    kill $FLUTTER_PID 2>/dev/null
+}
+
+echo "✅ DevStack reload commands loaded!"
+echo "   dsr          - Hot reload"
+echo "   devstack_watch - Watch files and reload"
+echo "   devstack_start - Start app + watcher"

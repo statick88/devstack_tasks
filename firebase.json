@@ -1,0 +1,36 @@
+{
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "flutter": {
+    "android": {
+      "default": {
+        "projectId": "notas-90ba5",
+        "appId": "1:81786726158:android:example",
+        "fileOutput": "android/app/google-services.json"
+      }
+    },
+    "ios": {
+      "default": {
+        "projectId": "notas-90ba5",
+        "appId": "1:81786726158:ios:example",
+        "fileOutput": "ios/Runner/GoogleService-Info.plist"
+      }
+    },
+    "macos": {
+      "default": {
+        "projectId": "notas-90ba5",
+        "appId": "1:81786726158:macos:example",
+        "fileOutput": "macos/Runner/GoogleService-Info.plist"
+      }
+    },
+    "web": {
+      "default": {
+        "projectId": "notas-90ba5",
+        "appId": "1:81786726158:web:example",
+        "config": {}
+      }
+    }
+  }
+}

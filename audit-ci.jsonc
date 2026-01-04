@@ -1,0 +1,11 @@
+{
+  "allowed": {
+    "GHSA-xxxx-xxxx-xxxx": {
+      "reason": "False positive - used only in dev environment"
+    }
+  },
+  "moderate": true,
+  "package-manager": "dart",
+  "production": true,
+  "development": true
+}
