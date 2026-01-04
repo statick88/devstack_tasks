@@ -4,21 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:devstack_tasks/domain/entities/task.dart';
 import 'package:devstack_tasks/presentation/common/theme/app_colors.dart';
 
-extension TaskPriorityColorExtension on TaskPriority {
-  Color get color {
-    switch (this) {
-      case TaskPriority.low:
-        return AppColors.priorityLow;
-      case TaskPriority.medium:
-        return AppColors.priorityMedium;
-      case TaskPriority.high:
-        return AppColors.priorityHigh;
-      case TaskPriority.critical:
-        return AppColors.priorityCritical;
-    }
-  }
-}
-
 extension TaskStatusColorExtension on TaskStatus {
   Color get color {
     switch (this) {
